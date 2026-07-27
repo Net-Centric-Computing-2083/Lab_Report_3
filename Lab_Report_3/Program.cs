@@ -141,27 +141,27 @@ namespace EmployeeRecordManagement
             // Add Employees
             manager.AddEmployee(new Employee
             {
-                Id = 101,
-                Name = "John",
-                Department = "IT"
+                Id = 80010932,
+                Name = "Kushal Pahadi",
+                Department = "CSIT"
             });
 
             manager.AddEmployee(new Employee
             {
-                Id = 102,
+                Id = 80010933,
                 Name = "Alice",
                 Department = "HR"
             });
 
             manager.DisplayEmployees();
 
-            manager.SearchEmployeeById(101);
+            manager.SearchEmployeeById(80010932);
 
-            manager.UpdateEmployee(102, "Finance");
+            manager.UpdateEmployee(80010933, "Finance");
 
             manager.DisplayEmployees();
 
-            manager.RemoveEmployee(101);
+            manager.RemoveEmployee(80010933);
 
             manager.DisplayEmployees();
 
@@ -183,7 +183,7 @@ namespace EmployeeRecordManagement
             });
 
             // File I/O
-            string file = "employees.txt";
+            string file = "KushalPahadiEmployeeRecord.txt";
 
             manager.SaveToFile(file);
 
