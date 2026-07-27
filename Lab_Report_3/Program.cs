@@ -2,36 +2,91 @@
 using System.Collections.Generic;
 using System.IO;
 
+// Delegate
+public delegate void EmployeeNotification(string message);
+
 // Employee Class
 class Employee
 {
-    public int Id;
-    public string Name;
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Department { get; set; }
+
+    public override string ToString()
+    {
+        return $"{Id}, {Name}, {Department}";
+    }
 }
 
-// Delegate
-delegate void Notify();
-
-// Event Class
+// Employee Manager
 class EmployeeManager
 {
-    public List<Employee> Employees = new List<Employee>();
+    public event EmployeeNotification EmployeeAdded;
 
-    public event Notify EmployeeAdded;
+    private List<Employee> employees = new List<Employee>();
 
-    public void AddEmployee(Employee e)
+    public void AddEmployee(Employee emp)
     {
-        Employees.Add(e);
-        EmployeeAdded?.Invoke();
+        employees.Add(emp);
+        EmployeeAdded?.Invoke($"Employee '{emp.Name}' added successfully.");
+    }
+
+    public void UpdateEmployee(int id, string newDepartment)
+    {
+        Employee emp = employees.Find(e => e.Id == id);
+
+        if (emp != null)
+        {
+            emp.Department = newDepartment;
+            Console.WriteLine("Employee updated successfully.");
+        }
+    }
+
+    public void RemoveEmployee(int id)
+    {
+        Employee emp = employees.Find(e => e.Id == id);
+
+        if (emp != null)
+        {
+            employees.Remove(emp);
+            Console.WriteLine("Employee removed successfully.");
+        }
+    }
+
+    public void SearchEmployee(int id)
+    {
+        Employee emp = employees.Find(e => e.Id == id);
+
+        if (emp != null)
+            Console.WriteLine(emp);
+        else
+            Console.WriteLine("Employee not found.");
+    }
+
+    public void DisplayEmployees()
+    {
+        Console.WriteLine("\nEmployee Records:");
+
+        foreach (Employee emp in employees)
+        {
+            Console.WriteLine(emp);
+        }
+    }
+
+    public List<Employee> GetEmployees()
+    {
+        return employees;
     }
 }
 
 // Generic Class
-class Display<T>
+class Box<T>
 {
-    public void Show(T value)
+    public T Value { get; set; }
+
+    public void Display()
     {
-        Console.WriteLine(value);
+        Console.WriteLine("Value: " + Value);
     }
 }
 
@@ -39,77 +94,82 @@ class Program
 {
     static void Main()
     {
-        // Task 1: Delegate & Event
         EmployeeManager manager = new EmployeeManager();
 
-        manager.EmployeeAdded += () =>
+        // Event Subscription
+        manager.EmployeeAdded += ShowMessage;
+
+        // Add Employees
+        manager.AddEmployee(new Employee
         {
-            Console.WriteLine("Employee added successfully!");
-        };
+            Id = 101,
+            Name = "Samikshya",
+            Department = "IT"
+        });
 
-        manager.AddEmployee(new Employee { Id = 1, Name = "Samikshya" });
-        manager.AddEmployee(new Employee { Id = 2, Name = "Shakshi" });
-
-        // Task 2: Collections
-        Console.WriteLine("\nEmployee List:");
-
-        foreach (var emp in manager.Employees)
+        manager.AddEmployee(new Employee
         {
-            Console.WriteLine($"{emp.Id} - {emp.Name}");
-        }
+            Id = 102,
+            Name = "Ram",
+            Department = "HR"
+        });
 
-        // Search
-        Console.WriteLine("\nSearch Result:");
-
-        foreach (var emp in manager.Employees)
-        {
-            if (emp.Id == 1)
-            {
-                Console.WriteLine($"{emp.Id} - {emp.Name}");
-            }
-        }
+        // Display
+        manager.DisplayEmployees();
 
         // Update
-        manager.Employees[0].Name = "Samikshya Saud";
+        manager.UpdateEmployee(102, "Finance");
+
+        // Search
+        manager.SearchEmployee(102);
 
         // Remove
-        manager.Employees.RemoveAt(1);
+        manager.RemoveEmployee(101);
 
-        Console.WriteLine("\nAfter Update & Remove:");
+        manager.DisplayEmployees();
 
-        foreach (var emp in manager.Employees)
+        Console.WriteLine("\nGeneric Class");
+
+        Box<int> number = new Box<int>();
+        number.Value = 100;
+        number.Display();
+
+        Box<string> text = new Box<string>();
+        text.Value = "Advanced C#";
+        text.Display();
+
+        Box<Employee> employeeBox = new Box<Employee>();
+        employeeBox.Value = new Employee
         {
-            Console.WriteLine($"{emp.Id} - {emp.Name}");
-        }
+            Id = 201,
+            Name = "Hari",
+            Department = "Sales"
+        };
 
-        // Task 3: Generics
-        Console.WriteLine("\nGeneric Class:");
+        employeeBox.Display();
 
-        Display<int> num = new Display<int>();
-        num.Show(100);
+        Console.WriteLine("\nFile Handling");
 
-        Display<string> text = new Display<string>();
-        text.Show("Hello C#");
-
-        Display<Employee> employee = new Display<Employee>();
-        employee.Show(manager.Employees[0]);
-
-        // Task 4: File I/O
         string file = "employees.txt";
 
         try
         {
-            using (StreamWriter sw = new StreamWriter(file))
+            List<string> data = new List<string>();
+
+            foreach (Employee emp in manager.GetEmployees())
             {
-                foreach (var emp in manager.Employees)
-                {
-                    sw.WriteLine($"{emp.Id},{emp.Name}");
-                }
+                data.Add(emp.ToString());
             }
 
-            Console.WriteLine("\nFile Contents:");
+            File.WriteAllLines(file, data);
 
-            foreach (string line in File.ReadAllLines(file))
+            Console.WriteLine("Employee records saved successfully.");
+
+            Console.WriteLine("\nReading File");
+
+            string[] lines = File.ReadAllLines(file);
+
+            foreach (string line in lines)
             {
                 Console.WriteLine(line);
             }
@@ -118,5 +178,10 @@ class Program
         {
             Console.WriteLine(ex.Message);
         }
+    }
+
+    static void ShowMessage(string message)
+    {
+        Console.WriteLine(message);
     }
 }
