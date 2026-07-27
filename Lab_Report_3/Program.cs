@@ -153,9 +153,17 @@ namespace EmployeeRecordManagement
                 Department = "HR"
             });
 
+            manager.AddEmployee(new Employee
+            {
+                Id = 80010934,
+                Name = "BOB",
+                Department = "BITM"
+            });
+
             manager.DisplayEmployees();
 
             manager.SearchEmployeeById(80010932);
+            manager.SearchEmployeeById(1);
 
             manager.UpdateEmployee(80010933, "Finance");
 
@@ -172,7 +180,7 @@ namespace EmployeeRecordManagement
             intPrinter.Print(100);
 
             GenericPrinter<string> stringPrinter = new GenericPrinter<string>();
-            stringPrinter.Print("Hello C#");
+            stringPrinter.Print("Hello From KP-80010932");
 
             GenericPrinter<Employee> employeePrinter = new GenericPrinter<Employee>();
             employeePrinter.Print(new Employee
