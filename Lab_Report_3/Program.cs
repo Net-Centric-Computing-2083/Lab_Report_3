@@ -1,1 +1,203 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace EmployeeRecordManagement
+{
+    // Delegate
+    public delegate void EmployeeNotification(string message);
+
+    // Employee Class
+    class Employee
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Department { get; set; }
+
+        public override string ToString()
+        {
+            return $"{Id}, {Name}, {Department}";
+        }
+    }
+
+    // Generic Class
+    class GenericPrinter<T>
+    {
+        public void Print(T value)
+        {
+            Console.WriteLine(value);
+        }
+    }
+
+    class EmployeeManager
+    {
+        // Event
+        public event EmployeeNotification EmployeeAdded;
+
+        private List<Employee> employees = new List<Employee>();
+
+        public void AddEmployee(Employee emp)
+        {
+            employees.Add(emp);
+            EmployeeAdded?.Invoke($"Employee '{emp.Name}' added successfully.");
+        }
+
+        public void DisplayEmployees()
+        {
+            Console.WriteLine("\nEmployee Records:");
+
+            foreach (Employee emp in employees)
+            {
+                Console.WriteLine(emp);
+            }
+        }
+
+        public void SearchEmployeeById(int id)
+        {
+            Employee emp = employees.Find(e => e.Id == id);
+
+            if (emp != null)
+                Console.WriteLine("\nFound: " + emp);
+            else
+                Console.WriteLine("\nEmployee not found.");
+        }
+
+        public void UpdateEmployee(int id, string newDept)
+        {
+            Employee emp = employees.Find(e => e.Id == id);
+
+            if (emp != null)
+            {
+                emp.Department = newDept;
+                Console.WriteLine("\nEmployee Updated.");
+            }
+        }
+
+        public void RemoveEmployee(int id)
+        {
+            Employee emp = employees.Find(e => e.Id == id);
+
+            if (emp != null)
+            {
+                employees.Remove(emp);
+                Console.WriteLine("\nEmployee Removed.");
+            }
+        }
+
+        public void SaveToFile(string path)
+        {
+            try
+            {
+                using (StreamWriter writer = new StreamWriter(path))
+                {
+                    foreach (Employee emp in employees)
+                    {
+                        writer.WriteLine(emp);
+                    }
+                }
+
+                Console.WriteLine("\nEmployee records saved successfully.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+
+        public void ReadFromFile(string path)
+        {
+            try
+            {
+                Console.WriteLine("\nEmployee Records from File:\n");
+
+                string[] lines = File.ReadAllLines(path);
+
+                foreach (string line in lines)
+                {
+                    Console.WriteLine(line);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+    }
+
+    class Program
+    {
+        static void DisplayMessage(string message)
+        {
+            Console.WriteLine("\nNotification: " + message);
+        }
+
+        static void Main(string[] args)
+        {
+            EmployeeManager manager = new EmployeeManager();
+
+            // Subscribe Event
+            manager.EmployeeAdded += DisplayMessage;
+
+            // Add Employees
+            manager.AddEmployee(new Employee
+            {
+                Id = 80010910,
+                Name = "Aaditya Dhungana",
+                Department = "CSIT"
+            });
+
+            manager.AddEmployee(new Employee
+            {
+                Id = 80010911,
+                Name = "Ram",
+                Department = "HR"
+            });
+
+            manager.AddEmployee(new Employee
+            {
+                Id = 80010912,
+                Name = "Hari",
+                Department = "Sales"
+            });
+
+            manager.DisplayEmployees();
+
+            manager.SearchEmployeeById(80010910);
+            manager.SearchEmployeeById(1);
+
+            manager.UpdateEmployee(80010911, "Finance");
+
+            manager.DisplayEmployees();
+
+            manager.RemoveEmployee(80010912);
+
+            manager.DisplayEmployees();
+
+            // Generic Class Demonstration
+            Console.WriteLine("\nGeneric Class Demonstration:");
+
+            GenericPrinter<int> intPrinter = new GenericPrinter<int>();
+            intPrinter.Print(100);
+
+            GenericPrinter<string> stringPrinter = new GenericPrinter<string>();
+            stringPrinter.Print("Hello");
+
+            GenericPrinter<Employee> employeePrinter = new GenericPrinter<Employee>();
+            employeePrinter.Print(new Employee
+            {
+                Id = 200,
+                Name = "David",
+                Department = "Sales"
+            });
+
+            // File I/O
+            string file = "Aaditya80010910.txt";
+
+            manager.SaveToFile(file);
+
+            manager.ReadFromFile(file);
+
+            Console.ReadKey();
+        }
+    }
+}
